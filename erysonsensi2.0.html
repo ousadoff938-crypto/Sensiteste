@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Erysonsensi</title> <style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+
+body{
+  margin:0;
+  background:#000;
+  color:#fff;
+  overflow:hidden;
+}
+
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:-1;
+}
+
+.login-panel,.panel{
+  width:90%;
+  max-width:360px;
+  background:rgba(0,0,0,0.85);
+  border:2px solid #ff0000;
+  border-radius:12px;
+  padding:20px;
+  margin:60px auto;
+  box-shadow:0 0 20px #ff0000;
+}
+
+h1{
+  text-align:center;
+  color:#ff0000;
+  margin-bottom:20px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+label{
+  font-size:13px;
+  color:#ff5a5a;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin:6px 0 15px;
+  border:none;
+  border-radius:6px;
+  outline:none;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.button{
+  background:#ff0000;
+  color:#fff;
+  text-align:center;
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.button:hover{
+  background:#cc0000;
+}
+
+.option{
+  background:#111;
+  border:1px solid #ff0000;
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+  cursor:pointer;
+}
+
+.option.active{
+  background:#ff0000;
+  box-shadow:0 0 10px #ff0000;
+}
+
+#status{
+  display:none;
+  text-align:center;
+  margin-top:15px;
+  color:#00ff00;
+  font-weight:bold;
+}
+
+#progressContainer{
+  display:none;
+  width:100%;
+  background:#222;
+  border-radius:8px;
+  overflow:hidden;
+  margin-top:15px;
+}
+
+#progressBar{
+  width:0%;
+  background:#ff0000;
+  text-align:center;
+  padding:6px;
+  transition: width 0.1s linear;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="login-panel" id="loginPanel">
+  <h1>Erysonsensi</h1>
+  <label>USUÁRIO</label>
+  <input type="text" id="loginUser" placeholder="Digite o usuário">
+  <label>SENHA</label>
+  <input type="password" id="loginPass" placeholder="Digite a senha">
+  <div class="button" onclick="fazerLogin()">ENTRAR</div>
+</div>
+
+<div class="panel" id="mainPanel" style="display:none;">
+  <h1>Erysonsensi</h1>
+
+  <div class="option" onclick="ativarOpcao(this,'REGULAR FOV')">REGULAR FOV</div>
+  <div class="option" onclick="ativarOpcao(this,'SENSI MIRA')">SENSI MIRA</div>
+  <div class="option" onclick="ativarOpcao(this,'ZERO DELAY')">ZERO DELAY</div>
+  <div class="option" onclick="ativarOpcao(this,'ESTABILIZAR MIRA')">ESTABILIZAR MIRA</div>
+  <div class="option" onclick="ativarOpcao(this,'OTIMIZAR FPS')">OTIMIZAR FPS</div>
+  <div class="option" onclick="ativarOpcao(this,'NO RECOIL')">NO RECOIL</div>
+  <div class="option" onclick="ativarOpcao(this,'AIMBOT')">AIMBOT</div>
+
+  <div class="button" onclick="injetarFuncoes()">INJETAR FUNÇÕES</div>
+
+  <div id="progressContainer">
+    <div id="progressBar">0%</div>
+  </div>
+
+  <div id="status">INJETADO!</div>
+</div>
+
+<script>
+const FIXED_USER = "eryson";
+const FIXED_PASS = "sensi";
+
+function fazerLogin(){
+  const u = document.getElementById("loginUser").value.trim().toLowerCase();
+  const p = document.getElementById("loginPass").value.trim();
+  if(u===FIXED_USER && p===FIXED_PASS){
+    document.getElementById("loginPanel").style.display="none";
+    document.getElementById("mainPanel").style.display="block";
+  }else{
+    alert("Usuário ou senha incorretos!");
+  }
+}
+
+function ativarOpcao(el,nome){
+  el.classList.toggle("active");
+  mostrarStatus(nome + (el.classList.contains("active") ? " ATIVADO!" : " DESATIVADO!"));
+}
+
+function mostrarStatus(msg){
+  const st = document.getElementById("status");
+  st.style.display="block";
+  st.innerText=msg;
+  setTimeout(()=>st.style.display="none",2500);
+}
+
+function injetarFuncoes(){
+  const pc = document.getElementById("progressContainer");
+  const pb = document.getElementById("progressBar");
+  pc.style.display="block";
+  let w=0;
+  const i=setInterval(()=>{
+    w++;
+    pb.style.width=w+"%";
+    pb.innerText=w+"%";
+    if(w>=100){
+      clearInterval(i);
+      pc.style.display="none";
+      mostrarStatus("TODAS FUNÇÕES INJETADAS!");
+    }
+  },25);
+}
+
+/* Fundo animado */
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+window.onresize=resize;resize();
+
+let parts=[];
+for(let i=0;i<70;i++){
+  parts.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    vx:(Math.random()-0.5)*0.6,
+    vy:(Math.random()-0.5)*0.6,
+    r:Math.random()*3+2
+  });
+}
+
+function anim(){
+  ctx.fillStyle="rgba(0,0,0,0.25)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  parts.forEach(p=>{
+    ctx.beginPath();
+    ctx.fillStyle="rgba(255,0,0,0.8)";
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>canvas.width) p.vx*=-1;
+    if(p.y<0||p.y>canvas.height) p.vy*=-1;
+  });
+  requestAnimationFrame(anim);
+}
+anim();
+</script>
+
+</body>
+</html>
